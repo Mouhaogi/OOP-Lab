@@ -1,14 +1,9 @@
-// Exercise 4 — Polymorphism Through Interfaces
-//
-// Run:  node ex4_interfaces.ts
-//
-// The finance office bills students, short-course participants, and library
-// members. These are unrelated classes: none of them extends another.
+interface Describable {
+  describe(): string;
+}
 
-// TODO 4.1 — Anything the finance office can bill provides two methods:
-//     calculateTuition(): number
-//     describe(): string
-interface Billable {
+interface Billable extends Describable {
+  calculateTuition(): number;
 }
 
 abstract class Student implements Billable {
@@ -71,8 +66,6 @@ class GraduateStudent extends Student {
   }
 }
 
-// TODO 4.2 — A short-course participant pays a flat fee of 75 000.
-//   describe() → "<name>, short course: <course>"
 class ShortCourseParticipant implements Billable {
   private name: string;
   private course: string;
@@ -83,18 +76,14 @@ class ShortCourseParticipant implements Billable {
   }
 
   calculateTuition(): number {
-    throw new Error("TODO");
+    return 75000;
   }
 
   describe(): string {
-    throw new Error("TODO");
+    return `${this.name}, short course: ${this.course}`;
   }
 }
 
-// TODO 4.3 — An external library member pays 5 000 per month.
-//   describe() → "Library membership: <holder>, <months> months"
-// Write both methods yourself. Once TODO 4.1 is done, the compiler tells you
-// exactly what is missing.
 class LibraryMembership implements Billable {
   private holder: string;
   private months: number;
@@ -103,22 +92,36 @@ class LibraryMembership implements Billable {
     this.holder = holder;
     this.months = months;
   }
+
+  calculateTuition(): number {
+    return this.months * 5000;
+  }
+
+  describe(): string {
+    return `Library membership: ${this.holder}, ${this.months} months`;
+  }
 }
 
-// TODO 4.4 — The total of everything billed. One loop, no if, no instanceof.
 function totalRevenue(items: Billable[]): number {
-  throw new Error("TODO");
+  let total = 0;
+  for (const item of items) {
+    total += item.calculateTuition();
+  }
+  return total;
 }
 
-// TODO 4.5 — One invoice line per item: "<description>: <amount> FCFA"
 function invoiceLines(items: Billable[]): string[] {
-  throw new Error("TODO");
+  return items.map(item => `${item.describe()}: ${item.calculateTuition()} FCFA`);
 }
 
-// TODO 4.6 — The advisors of the graduate students in a group, in order.
-// Only GraduateStudent has getAdvisor(): this is a legitimate use of instanceof.
 function listAdvisors(students: Student[]): string[] {
-  throw new Error("TODO");
+  const advisors: string[] = [];
+  for (const student of students) {
+    if (student instanceof GraduateStudent) {
+      advisors.push(student.getAdvisor());
+    }
+  }
+  return advisors;
 }
 
 // ---------------------------------------------------------------

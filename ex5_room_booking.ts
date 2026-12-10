@@ -29,42 +29,63 @@ abstract class Room {
   }
 }
 
-// TODO 5.1 — A classroom costs 5 000 per hour.
 class Classroom extends Room {
   protected override hourlyRate(): number {
-    throw new Error("TODO");
+    return 5000;
   }
 }
 
-// TODO 5.2 — A computer lab costs 15 000 per hour.
 class ComputerLab extends Room {
   protected override hourlyRate(): number {
-    throw new Error("TODO");
+    return 15000;
   }
 }
 
-// TODO 5.3 — An amphitheatre costs 25 000 per hour, plus a fixed setup fee of
-// 20 000 per booking. Override bookingCost() and reuse the parent's calculation
-// with super. Do not repeat the duration check.
 class Amphitheatre extends Room {
   protected override hourlyRate(): number {
-    throw new Error("TODO");
+    return 25000;
+  }
+
+  override bookingCost(hours: number): number {
+    return super.bookingCost(hours) + 20000;
   }
 }
 
-// TODO 5.4 — Among the rooms that can host this many people, return the one
-// with the lowest booking cost for this duration. Return undefined if none can.
-function cheapestRoomFor(rooms: Room[], people: number, hours: number): Room | undefined {
-  throw new Error("TODO");
+class MeetingRoom extends Room {
+  protected override hourlyRate(): number {
+    return 3000;
+  }
+
+  override bookingCost(hours: number): number {
+    return super.bookingCost(hours) - this.hourlyRate();
+  }
 }
 
-// TODO 5.5 — A booking is a room and a number of hours.
-// Complete the type, then return the total cost of all bookings.
+function cheapestRoomFor(rooms: Room[], people: number, hours: number): Room | undefined {
+  let cheapest: Room | undefined;
+  let lowestCost = Infinity;
+  for (const room of rooms) {
+    if (!room.canHost(people)) continue;
+    const cost = room.bookingCost(hours);
+    if (cost < lowestCost) {
+      cheapest = room;
+      lowestCost = cost;
+    }
+  }
+  return cheapest;
+}
+
 type Booking = {
+  room: Room;
+  hours: number;
 };
 
 function totalCost(bookings: Booking[]): number {
-  throw new Error("TODO");
+  let total = 0;
+  for (const booking of bookings) {
+    total += booking.room.bookingCost(booking.hours);
+  }
+  return total;
 }
 
 // ---------------------------------------------------------------
